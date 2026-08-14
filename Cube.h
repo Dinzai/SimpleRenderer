@@ -4,7 +4,7 @@
 #include "SoftRender.h"
 #include "Matrix_3D.h"
 
-class Cube : public Object
+class Cube 
 {
 public:
     Cube()
@@ -12,23 +12,29 @@ public:
         Init();
     }
 
-    void Draw(const SGL::Mat4 &finalMatrix) override
+    void SetColor(int r, int g, int b)
+    {
+        uint32_t colour =  HexFromValue(r,g,b);
+        this->colour = colour;
+    }
+
+    void Draw(const SGL::Mat4 &finalMatrix) 
     {
         std::array<SGL::Vec2, 8> screenVerts = ConvertToScreen(finalMatrix, WIDTH, HEIGHT);
-        DrawLine(screenVerts[0], screenVerts[1]);
-        DrawLine(screenVerts[1], screenVerts[2]);
-        DrawLine(screenVerts[2], screenVerts[3]);
-        DrawLine(screenVerts[3], screenVerts[0]);
+        DrawLine(screenVerts[0], screenVerts[1], colour);
+        DrawLine(screenVerts[1], screenVerts[2], colour);
+        DrawLine(screenVerts[2], screenVerts[3], colour);
+        DrawLine(screenVerts[3], screenVerts[0], colour);
 
-        DrawLine(screenVerts[4], screenVerts[5]);
-        DrawLine(screenVerts[5], screenVerts[6]);
-        DrawLine(screenVerts[6], screenVerts[7]);
-        DrawLine(screenVerts[7], screenVerts[4]);
+        DrawLine(screenVerts[4], screenVerts[5], colour);
+        DrawLine(screenVerts[5], screenVerts[6], colour);
+        DrawLine(screenVerts[6], screenVerts[7], colour);
+        DrawLine(screenVerts[7], screenVerts[4], colour);
 
-        DrawLine(screenVerts[0], screenVerts[4]);
-        DrawLine(screenVerts[1], screenVerts[5]);
-        DrawLine(screenVerts[2], screenVerts[6]);
-        DrawLine(screenVerts[3], screenVerts[7]);
+        DrawLine(screenVerts[0], screenVerts[4], colour);
+        DrawLine(screenVerts[1], screenVerts[5], colour);
+        DrawLine(screenVerts[2], screenVerts[6], colour);
+        DrawLine(screenVerts[3], screenVerts[7], colour);
     }
 
 private:
@@ -81,8 +87,9 @@ private:
         verts[5] = SGL::Vec3(0.5, -0.5, 0.5);
         verts[6] = SGL::Vec3(0.5, 0.5, 0.5);
         verts[7] = SGL::Vec3(-0.5, 0.5, 0.5);
+        colour = 0XFF0000;
     }
-
+    u_int32_t colour;
     SGL::Vec3 verts[8];
 };
 

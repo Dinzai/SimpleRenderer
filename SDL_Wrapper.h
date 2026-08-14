@@ -2,7 +2,11 @@
 #include <vector>
 #include <SDL3/SDL.h>
 #include <functional>
+#include <memory>
 #include "SoftRender.h"
+#include "Cube.h"
+
+
 
 namespace SGL
 {
@@ -22,14 +26,20 @@ namespace SGL
             End();
         }
 
-        void AddObject(Object *obj)
+        void SetProjection(const Mat4& projection)
         {
-            objs.push_back(obj);
+            this->projection = projection;
+        }
+
+        Model* AddObject()
+        {
+            return NewObject(std::make_unique<Model>());
         }
 
     private:
         void Init()
         {
+            
 
             SDL_Init(SDL_INIT_VIDEO);
 
@@ -37,6 +47,13 @@ namespace SGL
             renderer = SDL_CreateRenderer(window, NULL);
             texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);
             isRunning = true;
+        }
+
+        Model* NewObject(std::unique_ptr<Model> obj)
+        {
+            Model* ptr = obj.get();
+            objs.push_back(std::move(obj));
+            return ptr;
         }
 
         void FixedUpdate()
@@ -56,10 +73,11 @@ namespace SGL
         }
 
         void DrawObjects()
-        {
-            for (auto obj : objs)
+        {       
+            for (auto i = objs.begin(); i != objs.end(); i++)
             {
-                obj->Draw(finalMatrix);
+                Mat4 finalMatrix = projection * (*i)->transform.GetMatrix();
+                (*i)->Draw(finalMatrix);
             }
         }
 
@@ -91,9 +109,8 @@ namespace SGL
         SDL_Texture *texture;
         SDL_Event event;
 
-        std::vector<Object *> objs;
+        std::vector<std::unique_ptr<Model>> objs;
+        Mat4 projection;
 
-    public:
-        Mat4 finalMatrix;
     };
 }
